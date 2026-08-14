@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+data/marksense.db
+data/results.csv
+.DS_Store
+.idea/
+.vscode/

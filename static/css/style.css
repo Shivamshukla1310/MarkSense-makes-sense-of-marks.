@@ -1,0 +1,793 @@
+/* ==========================================================================
+   MarkSense stylesheet
+
+   Visual idea: a marked answer script. Navy ink on pale ruled paper, with a
+   single red marking pen reserved for anything that needs a teacher's
+   attention -- failures, backlogs, risk flags. Nothing else is allowed to be
+   red, so red always means "look here".
+   ========================================================================== */
+
+:root {
+  --ink: #16233a;
+  --ink-soft: #26375233;
+  --slate: #4b5c74;
+  --mute: #7d8ca2;
+  --paper: #e8edf3;
+  --card: #ffffff;
+  --rule: #c9d6e4;
+  --rule-faint: #e2eaf2;
+  --pen: #c42348;
+  --pen-wash: #fdeef1;
+  --teal: #0d7a68;
+  --teal-wash: #e6f4f1;
+  --amber: #a9700a;
+  --amber-wash: #fbf1dd;
+
+  --display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --data: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+
+  --radius: 4px;
+  --gap: 22px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    #d5e0ec 27px 28px
+  );
+}
+
+.shell {
+  width: min(1120px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 20;
+  background: var(--card);
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+}
+
+a { color: var(--ink); }
+:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ masthead --- */
+
+.masthead {
+  background: var(--ink);
+  color: #eef3f9;
+  border-bottom: 3px solid var(--pen);
+}
+
+.masthead-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 0;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.wordmark-mark {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  border: 2px solid #eef3f9;
+  border-radius: 3px;
+  padding: 6px 9px 7px;
+}
+
+.wordmark-tick {
+  position: absolute;
+  right: -9px;
+  bottom: -11px;
+  color: var(--pen);
+  font-size: 23px;
+  font-weight: 800;
+  text-shadow: 0 0 3px var(--ink);
+  transform: rotate(-10deg);
+}
+
+.wordmark-text {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.wordmark-text small {
+  display: block;
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9fb1c7;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #c3d1e2;
+  text-decoration: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+}
+.nav a:hover { color: #fff; background: #ffffff1a; }
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  background: #eef3f9;
+}
+
+/* --------------------------------------------------------------- layout --- */
+
+main { padding: 34px 0 54px; }
+
+section + section { margin-top: 38px; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-head h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.section-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--slate);
+  max-width: 46ch;
+}
+
+.eyebrow {
+  font-family: var(--data);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.grid { display: grid; gap: var(--gap); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
+
+/* ----------------------------------------------------------------- hero --- */
+
+/* The signature element: the cohort presented as one marked script, with the
+   class average circled in red pen the way a teacher circles a final total. */
+
+.script {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    var(--rule-faint) 27px 28px
+  );
+}
+
+.script-head h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(26px, 4vw, 38px);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 8px 0 10px;
+}
+
+.script-head p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--slate);
+}
+
+.script-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 16px;
+  font-family: var(--data);
+  font-size: 12.5px;
+  color: var(--slate);
+}
+
+.script-meta span strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pen-total {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 186px;
+  height: 150px;
+  color: var(--pen);
+  text-align: center;
+}
+
+.pen-total svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pen-total-value {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.pen-total-value small {
+  display: block;
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* ----------------------------------------------------------- stat cards --- */
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 15px 17px;
+}
+.stat.is-flag { border-left-color: var(--pen); }
+.stat.is-good { border-left-color: var(--teal); }
+
+.stat-value {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.stat.is-flag .stat-value { color: var(--pen); }
+.stat.is-good .stat-value { color: var(--teal); }
+
+.stat-label {
+  font-size: 12.5px;
+  color: var(--slate);
+  margin-top: 3px;
+}
+
+/* --------------------------------------------------------------- charts --- */
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 190px;
+  padding-top: 8px;
+}
+
+.column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  gap: 6px;
+}
+
+.column-bar {
+  width: 100%;
+  background: var(--ink);
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+}
+.column.is-failing .column-bar { background: var(--pen); }
+
+.column-count {
+  font-family: var(--data);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.column-label {
+  font-family: var(--data);
+  font-size: 11px;
+  color: var(--slate);
+  white-space: nowrap;
+}
+
+.legend {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--slate);
+}
+
+svg.plot { display: block; width: 100%; height: auto; }
+.plot-grid { stroke: var(--rule-faint); stroke-width: 1; }
+.plot-axis { stroke: var(--rule); stroke-width: 1; }
+.plot-tick {
+  font-family: var(--data);
+  font-size: 10px;
+  fill: var(--mute);
+}
+.plot-dot { fill: #2b3f5f; opacity: 0.5; }
+.plot-dot.is-failing { fill: var(--pen); opacity: 0.65; }
+.plot-fit { stroke: var(--teal); stroke-width: 2.5; }
+.plot-passline { stroke: var(--pen); stroke-width: 1.4; stroke-dasharray: 5 4; opacity: 0.8; }
+.plot-label {
+  font-family: var(--data);
+  font-size: 10.5px;
+  fill: var(--slate);
+}
+
+/* --------------------------------------------------------- meter / bars --- */
+
+.meters { display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+
+.meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.meter-name { font-weight: 500; }
+.meter-name code {
+  font-family: var(--data);
+  font-size: 11.5px;
+  color: var(--slate);
+  margin-right: 7px;
+}
+
+.meter-value { font-family: var(--data); font-size: 12.5px; }
+
+.meter-track {
+  position: relative;
+  height: 12px;
+  margin-top: 5px;
+  background: var(--rule-faint);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 2px;
+}
+.meter-fill.is-split { background: var(--slate); }
+.meter-fill.is-low { background: var(--pen); }
+
+.meter-stack { display: flex; height: 100%; }
+.meter-stack .part-internal { background: #52698a; }
+.meter-stack .part-external { background: var(--ink); }
+.meter-stack.is-failing .part-internal { background: #e0899f; }
+.meter-stack.is-failing .part-external { background: var(--pen); }
+
+.meter-note { font-size: 11.5px; color: var(--mute); margin-top: 4px; }
+
+/* box plot */
+.spread {
+  position: relative;
+  height: 26px;
+  margin-top: 6px;
+  background: var(--rule-faint);
+  border-radius: 2px;
+}
+.spread-whisker {
+  position: absolute;
+  top: 12px;
+  height: 2px;
+  background: var(--rule);
+}
+.spread-box {
+  position: absolute;
+  top: 5px;
+  height: 16px;
+  background: #dbe4ef;
+  border: 1px solid var(--slate);
+  border-radius: 2px;
+}
+.spread-median {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 22px;
+  background: var(--ink);
+}
+.spread-pass {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  border-left: 1px dashed var(--pen);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-faint);
+  font-family: var(--data);
+  font-size: 10.5px;
+  color: var(--mute);
+}
+
+/* --------------------------------------------------------------- tables --- */
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--rule-faint);
+  white-space: nowrap;
+}
+
+thead th {
+  font-family: var(--data);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--slate);
+  border-bottom: 1px solid var(--rule);
+  background: #f3f7fb;
+}
+
+tbody tr:hover { background: #f7fafd; }
+.num { text-align: right; font-family: var(--data); font-size: 12.5px; }
+.roll { font-family: var(--data); font-size: 12.5px; }
+td .name { font-weight: 500; }
+td .name a { text-decoration-color: var(--rule); }
+
+/* ------------------------------------------------------- grade + badges --- */
+
+.grade {
+  display: inline-block;
+  min-width: 30px;
+  text-align: center;
+  font-family: var(--data);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: #f3f7fb;
+}
+.grade.is-fail {
+  color: var(--pen);
+  border-color: #eabdc8;
+  background: var(--pen-wash);
+}
+.grade.is-top {
+  color: var(--teal);
+  border-color: #bcded6;
+  background: var(--teal-wash);
+}
+
+.band {
+  display: inline-block;
+  font-family: var(--data);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+.band.is-high { color: var(--pen); background: var(--pen-wash); }
+.band.is-moderate { color: var(--amber); background: var(--amber-wash); }
+.band.is-low { color: var(--teal); background: var(--teal-wash); }
+
+/* -------------------------------------------------------- script strips --- */
+
+/* Each student's six subjects as one ruled strip: filled height is the score,
+   a failed paper gets struck through in red. */
+
+.strip {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  width: 116px;
+}
+
+.strip-cell {
+  position: relative;
+  flex: 1;
+  background: var(--rule-faint);
+  display: flex;
+  align-items: flex-end;
+}
+
+.strip-cell i {
+  display: block;
+  width: 100%;
+  background: #52698a;
+}
+
+.strip-cell.is-failing { background: var(--pen-wash); }
+.strip-cell.is-failing i { background: var(--pen); }
+.strip-cell.is-failing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent 46%, var(--pen) 46% 54%, transparent 54%);
+}
+
+/* --------------------------------------------------------- flag entries --- */
+
+.flags { display: grid; gap: 14px; }
+
+.flag {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--pen);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 15px 17px;
+}
+.flag.is-moderate { border-left-color: var(--amber); }
+
+.flag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.flag-head h3 {
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 600;
+  margin: 0;
+}
+.flag-head h3 code {
+  font-family: var(--data);
+  font-size: 12px;
+  color: var(--slate);
+  margin-right: 8px;
+}
+
+.reasons {
+  margin: 11px 0 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--slate);
+}
+.reasons li {
+  position: relative;
+  padding-left: 18px;
+  margin-top: 5px;
+}
+.reasons li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--pen);
+}
+
+/* --------------------------------------------------------------- search --- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.filters input[type="search"] {
+  flex: 1 1 240px;
+  font: inherit;
+  padding: 9px 13px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.filters select {
+  font: inherit;
+  padding: 9px 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.btn {
+  font: inherit;
+  font-weight: 500;
+  padding: 9px 17px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: #0e1a2c; }
+.btn-quiet {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.btn-quiet:hover { background: #f3f7fb; }
+
+/* ------------------------------------------------------- report card ----- */
+
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.report-head h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(24px, 3.4vw, 32px);
+  letter-spacing: -0.03em;
+  margin: 4px 0 6px;
+}
+
+.report-facts {
+  margin: 0;
+  font-family: var(--data);
+  font-size: 12.5px;
+  color: var(--slate);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.kv dt { color: var(--slate); }
+.kv dd {
+  margin: 0;
+  font-family: var(--data);
+  font-size: 13px;
+  text-align: right;
+}
+
+.callout {
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius);
+  background: #f5f9fc;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: var(--slate);
+}
+.callout strong { color: var(--ink); }
+
+/* --------------------------------------------------------------- footer --- */
+
+.footer {
+  border-top: 1px solid var(--rule);
+  background: var(--card);
+  padding: 20px 0;
+}
+.footer p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+/* ---------------------------------------------------------------- error --- */
+
+.error-page {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--pen);
+  border-radius: var(--radius);
+  padding: 44px 32px;
+  text-align: center;
+}
+.error-page h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin: 6px 0 10px;
+}
+.error-page code {
+  font-family: var(--data);
+  background: #f0f4f9;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+/* ----------------------------------------------------------- responsive --- */
+
+@media (max-width: 720px) {
+  .script { grid-template-columns: 1fr; }
+  .pen-total { justify-self: start; }
+  .strip { width: 96px; }
+  .pen-total { width: 168px; height: 138px; }
+  .pen-total-value { font-size: 37px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

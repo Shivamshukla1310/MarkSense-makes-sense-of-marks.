@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MarkSense{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="{{ url_for('dashboard') }}">
+        <span class="wordmark-mark">M<span class="wordmark-tick">✓</span></span>
+        <span class="wordmark-text">MarkSense
+          <small>result analytics &amp; risk detection</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Sections">
+        <a href="{{ url_for('dashboard') }}" {% if active == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{{ url_for('students') }}" {% if active in ('students', 'student') %}aria-current="page"{% endif %}>Students</a>
+        <a href="{{ url_for('subjects') }}" {% if active == 'subjects' %}aria-current="page"{% endif %}>Subjects</a>
+        <a href="{{ url_for('api_summary') }}">API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <p>MarkSense · Python, Flask and SQLite · statistics and the regression model written from scratch</p>
+    </div>
+  </footer>
+</body>
+</html>

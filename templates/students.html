@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}Students · MarkSense{% endblock %}
+
+{% block content %}
+
+<section>
+  <div class="section-head">
+    <h2>All students</h2>
+    <p class="eyebrow">{{ records|length }} shown</p>
+  </div>
+
+  <form class="filters" method="get" action="{{ url_for('students') }}" role="search">
+    <input type="search" name="q" value="{{ query }}"
+           placeholder="Search by name, roll number or branch" aria-label="Search students">
+    <select name="band" aria-label="Filter by risk band">
+      <option value="all" {% if band == 'all' %}selected{% endif %}>Every risk band</option>
+      <option value="high" {% if band == 'high' %}selected{% endif %}>High risk only</option>
+      <option value="moderate" {% if band == 'moderate' %}selected{% endif %}>Moderate risk only</option>
+      <option value="low" {% if band == 'low' %}selected{% endif %}>Low risk only</option>
+    </select>
+    <button class="btn" type="submit">Apply</button>
+    {% if query or band != 'all' %}
+    <a class="btn btn-quiet" href="{{ url_for('students') }}">Clear</a>
+    {% endif %}
+  </form>
+
+  {% if not records %}
+  <div class="card">
+    <p style="margin: 0;">Nothing matches that filter. Try a different name or clear the search.</p>
+  </div>
+  {% else %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th><th>Roll no</th><th>Name</th><th>Branch</th>
+          <th>Scripts</th><th class="num">%</th><th>Grade</th>
+          <th class="num">CGPA</th><th class="num">Attendance</th>
+          <th class="num">Trend</th><th class="num">Backlogs</th><th>Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td class="num">{{ record.rank }}</td>
+          <td class="roll">{{ record.roll_no }}</td>
+          <td class="name"><a href="{{ url_for('student', roll_no=record.roll_no) }}">{{ record.name }}</a></td>
+          <td>{{ record.branch }}</td>
+          <td>{{ ui.score_strip(record.subjects) }}</td>
+          <td class="num">{{ record.percent }}</td>
+          <td>{{ ui.grade_chip(record.grade) }}</td>
+          <td class="num">{{ record.cgpa }}</td>
+          <td class="num">{{ record.attendance|round|int }}%</td>
+          <td class="num" {% if record.trend < -5 %}style="color: var(--pen)"{% endif %}>
+            {{ '%+.1f'|format(record.trend) }}</td>
+          <td class="num" title="{{ record.failed_subjects|join(', ') or 'None' }}">
+            {%- if record.failed_subjects -%}
+              <span style="color: var(--pen)">{{ record.failed_count }}</span>
+            {%- else -%}—{%- endif -%}
+          </td>
+          <td>{{ ui.risk_badge(record.risk) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="legend">Trend is the gap between exam and internal percentages. A large negative
+    number means the student performed well in continuous assessment and then dropped in the
+    final paper.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

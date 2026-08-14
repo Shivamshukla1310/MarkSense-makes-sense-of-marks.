@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects · MarkSense{% endblock %}
+
+{% block content %}
+
+<section>
+  <div class="section-head">
+    <h2>Subject statistics</h2>
+    <p>The difficulty index is the class mean expressed as a fraction: 0 means nobody coped,
+      1 means everybody aced it. A low index on a well-taught paper is worth investigating.</p>
+  </div>
+
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Subject</th><th class="num">Credits</th><th class="num">Attempts</th>
+          <th class="num">Mean %</th><th class="num">Std dev</th><th class="num">Lowest</th>
+          <th class="num">Highest</th><th class="num">Pass %</th><th class="num">Failed</th>
+          <th class="num">Difficulty</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for subject in subjects %}
+        <tr>
+          <td class="roll">{{ subject.code }}</td>
+          <td class="name">{{ subject.name }}</td>
+          <td class="num">{{ subject.credits }}</td>
+          <td class="num">{{ subject.attempts }}</td>
+          <td class="num">{{ subject.mean }}</td>
+          <td class="num">{{ subject.std_dev }}</td>
+          <td class="num" {% if subject.lowest < 40 %}style="color: var(--pen)"{% endif %}>{{ subject.lowest }}</td>
+          <td class="num">{{ subject.highest }}</td>
+          <td class="num">{{ subject.pass_rate }}</td>
+          <td class="num" {% if subject.failed %}style="color: var(--pen)"{% endif %}>{{ subject.failed }}</td>
+          <td class="num">{{ subject.difficulty }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>Score spread</h2>
+    <p>Box covers the middle half of the class, the thin line runs from lowest to highest mark,
+      and the dashed red line is the 40% pass mark.</p>
+  </div>
+
+  <div class="card">
+    <div class="axis" aria-hidden="true">
+      {% for tick in [0, 20, 40, 60, 80, 100] %}<span>{{ tick }}</span>{% endfor %}
+    </div>
+    <ul class="meters">
+      {% for spread in spreads %}
+      <li>
+        <div class="meter-top">
+          <span class="meter-name"><code>{{ spread.code }}</code>{{ spread.name }}</span>
+          <span class="meter-value">median {{ spread.median }}% · IQR {{ spread.q1 }}–{{ spread.q3 }}</span>
+        </div>
+        <div class="spread">
+          <span class="spread-whisker"
+                style="left: {{ spread.whisker_left }}%; width: {{ spread.whisker_width }}%"></span>
+          <span class="spread-box"
+                style="left: {{ spread.box_left }}%; width: {{ spread.box_width }}%"></span>
+          <span class="spread-median" style="left: {{ spread.median_at }}%"></span>
+          <span class="spread-pass" style="left: 40%"></span>
+        </div>
+        <p class="meter-note">low {{ spread.min }}% · high {{ spread.max }}%</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% endblock %}

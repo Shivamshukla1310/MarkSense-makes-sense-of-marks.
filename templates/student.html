@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}{{ record.name }} · MarkSense{% endblock %}
+
+{% block content %}
+
+<section class="script">
+  <div class="script-head report-head">
+    <div>
+      <p class="eyebrow">{{ record.roll_no }} · {{ record.branch }} · semester {{ record.semester }}</p>
+      <h1>{{ record.name }}</h1>
+      <p class="report-facts">Rank {{ record.rank }} · {{ record.percentile }}th percentile ·
+        attendance {{ record.attendance|round|int }}%</p>
+      <div class="script-meta">
+        <span>CGPA <strong>{{ record.cgpa }}</strong></span>
+        <span>best <strong>{{ record.best_subject }}</strong></span>
+        <span>weakest <strong>{{ record.weakest_subject }}</strong></span>
+        <span>class mean <strong>{{ record.cohort_mean }}%</strong></span>
+      </div>
+    </div>
+  </div>
+  {{ ui.pen_circle(record.percent ~ '%', record.grade ~ ' grade') }}
+</section>
+
+<section>
+  <div class="grid grid-4">
+    <div class="stat">
+      <p class="stat-value">{{ record.obtained|round|int }}<span
+        style="font-size: 16px; color: var(--mute)">/{{ record.max_total }}</span></p>
+      <p class="stat-label">Marks obtained across {{ record.subject_count }} subjects</p>
+    </div>
+    <div class="stat">
+      <p class="stat-value">{{ record.internal_percent }}%</p>
+      <p class="stat-label">Internal assessment</p>
+    </div>
+    <div class="stat">
+      <p class="stat-value">{{ record.external_percent }}%</p>
+      <p class="stat-label">Final examination</p>
+    </div>
+    <div class="stat {% if record.failed_count %}is-flag{% else %}is-good{% endif %}">
+      <p class="stat-value">{{ record.failed_count }}</p>
+      <p class="stat-label">
+        {%- if record.failed_subjects -%}
+          Backlogs: {{ record.failed_subjects|join(', ') }}
+        {%- else -%}
+          No backlogs
+        {%- endif -%}
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>Marks sheet</h2>
+    <p>Each bar shows the internal portion in the lighter shade and the final exam in the
+      darker shade, out of 100 per subject.</p>
+  </div>
+
+  <div class="card">
+    <ul class="meters">
+      {% for bar in subject_bars %}
+      <li>
+        <div class="meter-top">
+          <span class="meter-name"><code>{{ bar.code }}</code>{{ bar.name }}</span>
+          <span class="meter-value">
+            {{ (bar.internal + bar.external)|round|int }}/100 · {{ bar.percent }}%
+            {{ ui.grade_chip(bar.grade) }}
+          </span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-stack {% if not bar.passed %}is-failing{% endif %}"
+               style="width: {{ bar.internal_width + bar.external_width }}%">
+            <div class="part-internal" style="width: {{ (100 * bar.internal_width /
+              (bar.internal_width + bar.external_width)) if (bar.internal_width + bar.external_width) else 0 }}%"></div>
+            <div class="part-external" style="flex: 1"></div>
+          </div>
+        </div>
+        <p class="meter-note">internal {{ bar.internal|round|int }}/{{ bar.max_internal }} ·
+          exam {{ bar.external|round|int }}/{{ bar.max_external }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="grid grid-2">
+    {% if record.prediction %}
+    <div class="card">
+      <div class="section-head">
+        <h2>Model check</h2>
+        <p class="eyebrow">R² {{ record.prediction.r_squared }}</p>
+      </div>
+      <dl class="kv">
+        <dt>Internal assessment</dt><dd>{{ record.internal_percent }}%</dd>
+        <dt>Exam score the model expected</dt><dd>{{ record.prediction.predicted_external_percent }}%</dd>
+        <dt>Exam score actually scored</dt><dd>{{ record.prediction.actual_external_percent }}%</dd>
+        <dt>Difference</dt><dd>{{ '%+.2f'|format(record.prediction.delta) }}</dd>
+      </dl>
+      <p class="callout" style="margin-top: 16px;">
+        {% if record.prediction.delta >= 3 %}
+          Outperformed the trend line by {{ record.prediction.delta }} points — the final exam
+          went better than the internals suggested.
+        {% elif record.prediction.delta <= -3 %}
+          Fell {{ record.prediction.delta|abs|round(2) }} points short of the trend line. Worth
+          asking whether exam technique, not understanding, is the bottleneck.
+        {% else %}
+          Landed within {{ record.prediction.delta|abs|round(2) }} points of the trend line, so
+          this result is about what the internals predicted.
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="section-head">
+        <h2>Risk assessment</h2>
+        {{ ui.risk_badge(record.risk) }}
+      </div>
+      <ul class="reasons">
+        {% for reason in record.risk.reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+      <p class="legend" style="margin-top: 16px;">Score out of 100, weighted across overall
+        performance, backlogs, attendance shortfall and the internal-to-exam trend.</p>
+    </div>
+  </div>
+</section>
+
+<p style="margin-top: 30px;">
+  <a class="btn btn-quiet" href="{{ url_for('students') }}">← Back to all students</a>
+  <a class="btn btn-quiet" href="{{ url_for('api_student', roll_no=record.roll_no) }}">View as JSON</a>
+</p>
+
+{% endblock %}

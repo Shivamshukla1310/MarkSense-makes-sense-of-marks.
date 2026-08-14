@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · MarkSense{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <p class="eyebrow">error {{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p style="max-width: 44ch; margin-inline: auto; color: var(--slate);">{{ message }}</p>
+  <p style="margin-top: 22px;">
+    <a class="btn" href="{{ url_for('dashboard') }}">Go to the dashboard</a>
+  </p>
+</div>
+{% endblock %}

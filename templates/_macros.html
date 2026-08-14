@@ -1,0 +1,52 @@
+{# --------------------------------------------------------------------------
+   Shared markup fragments.
+   The pen annotation is drawn as an open, slightly uneven ellipse so it reads
+   as a circle made with a pen rather than a perfect vector shape.
+   -------------------------------------------------------------------------- #}
+
+{% macro pen_circle(value, label) %}
+<div class="pen-total">
+  <svg viewBox="0 0 186 150" aria-hidden="true" fill="none"
+       stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+    <path d="M28 80 C22 42 66 16 105 18 C149 20 169 47 166 77 C163 109 127 133 91 132
+             C55 131 31 115 28 79 C26 66 33 52 44 43"/>
+    <path d="M46 41 C64 28 88 22 108 23" opacity="0.5"/>
+  </svg>
+  <p class="pen-total-value">{{ value }}<small>{{ label }}</small></p>
+</div>
+{% endmacro %}
+
+
+{% macro grade_chip(grade) %}
+<span class="grade {% if grade == 'F' %}is-fail{% elif grade in ('O', 'A+') %}is-top{% endif %}">{{ grade }}</span>
+{% endmacro %}
+
+
+{% macro risk_badge(risk) %}
+<span class="band is-{{ risk.band }}">{{ risk.band }} · {{ risk.score }}</span>
+{% endmacro %}
+
+
+{% macro score_strip(subjects) %}
+<div class="strip" role="img"
+     aria-label="Subject scores: {% for s in subjects %}{{ s.code }} {{ s.percent }}%{% if not loop.last %}, {% endif %}{% endfor %}">
+  {% for s in subjects %}
+  <span class="strip-cell {% if not s.passed %}is-failing{% endif %}" title="{{ s.code }} — {{ s.percent }}%">
+    <i style="height: {{ s.percent }}%"></i>
+  </span>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+
+{% macro columns(bins, label_key, count_key) %}
+<div class="columns">
+  {% for item in bins %}
+  <div class="column {% if item.failing %}is-failing{% endif %}">
+    <span class="column-count">{{ item[count_key] }}</span>
+    <span class="column-bar" style="height: {{ item.height }}%"></span>
+    <span class="column-label">{{ item[label_key] }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
